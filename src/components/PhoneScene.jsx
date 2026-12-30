@@ -61,6 +61,7 @@ function SmartphoneMesh({
   phoneScrollRef,
   onScrollToScreenRatio,
   onScrollToWindowTop,
+  onSyncInnerProgress,
 }) {
   const geometries = useMemo(() => {
     const chassis = createExtrudedRoundedMesh(PHONE_W, PHONE_H, PHONE_DEPTH, 0.16, BEVEL)
@@ -193,6 +194,7 @@ function SmartphoneMesh({
               phoneScrollRef={phoneScrollRef}
               onScrollToScreenRatio={onScrollToScreenRatio}
               onScrollToWindowTop={onScrollToWindowTop}
+              onSyncInnerProgress={onSyncInnerProgress}
             />
           </div>
         </Html>
@@ -207,6 +209,7 @@ function PhoneRigController({
   htmlPortalRef,
   onScrollToScreenRatio,
   onScrollToWindowTop,
+  onSyncInnerProgress,
 }) {
   const phoneGroupRef = useRef(null)
   const phoneHtmlWrapRef = useRef(null)
@@ -314,6 +317,7 @@ function PhoneRigController({
       phoneScrollRef={phoneScrollRef}
       onScrollToScreenRatio={onScrollToScreenRatio}
       onScrollToWindowTop={onScrollToWindowTop}
+      onSyncInnerProgress={onSyncInnerProgress}
     />
   )
 }
@@ -323,6 +327,7 @@ export default function PhoneScene({
   phoneScrollRef,
   onScrollToScreenRatio,
   onScrollToWindowTop,
+  onSyncInnerProgress,
 }) {
   const htmlPortalRef = useRef(null)
 
@@ -358,6 +363,7 @@ export default function PhoneScene({
           htmlPortalRef={htmlPortalRef}
           onScrollToScreenRatio={onScrollToScreenRatio}
           onScrollToWindowTop={onScrollToWindowTop}
+          onSyncInnerProgress={onSyncInnerProgress}
         />
       </Canvas>
     </div>

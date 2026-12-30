@@ -76,6 +76,7 @@ function LaptopRigController({
   htmlPortalRef,
   onScrollToScreenRatio,
   onScrollToWindowTop,
+  onSyncInnerProgress,
 }) {
   const lidBoneRef = useRef(null)
   const modelReadyRef = useRef(false)
@@ -250,6 +251,7 @@ function LaptopRigController({
               screenScrollRef={screenScrollRef}
               onScrollToScreenRatio={onScrollToScreenRatio}
               onScrollToWindowTop={onScrollToWindowTop}
+              onSyncInnerProgress={onSyncInnerProgress}
             />
           </div>
         </Html>
@@ -263,6 +265,7 @@ export default function LaptopScene({
   screenScrollRef,
   onScrollToScreenRatio,
   onScrollToWindowTop,
+  onSyncInnerProgress,
 }) {
   const htmlPortalRef = useRef(null)
 
@@ -337,6 +340,7 @@ export default function LaptopScene({
           htmlPortalRef={htmlPortalRef}
           onScrollToScreenRatio={onScrollToScreenRatio}
           onScrollToWindowTop={onScrollToWindowTop}
+          onSyncInnerProgress={onSyncInnerProgress}
         />
       </Canvas>
     </div>

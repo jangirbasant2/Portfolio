@@ -98,7 +98,7 @@ function ContactSection({
     <footer
       id="contact"
       className={`scroll-mt-16 border-t border-[#1F1F22] bg-[#0B0B0C] ${
-        mobile ? 'pt-8 pb-8' : compact ? 'pt-12 pb-12' : 'pt-20 pb-12 md:pt-28'
+        mobile ? 'pt-7 pb-12' : compact ? 'pt-10 pb-14' : 'pt-20 pb-12 md:pt-28'
       }`}
     >
       <div className={`mx-auto max-w-6xl ${mobile ? 'px-4' : compact ? 'px-6' : 'px-6 md:px-10'}`}>

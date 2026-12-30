@@ -11,9 +11,11 @@ function clamp01(v) {
 export default function App() {
   const scrollTrackRef = useRef(null)
   const progressRef = useRef(0)
-  const screenScrollRef = useRef({ progress: 0, isScreenOpen: false, openT: 0 })
-  const phoneScrollRef = useRef({ progress: 0 })
+  const screenScrollRef = useRef({ progress: 0, isScreenOpen: false, openT: 0, externalSeq: 0 })
+  const phoneScrollRef = useRef({ progress: 0, externalSeq: 0 })
   const activeScrollAnimRef = useRef(null)
+  const lastInnerSyncedYRef = useRef(-1)
+  const lastInnerSyncAtRef = useRef(0)
 
   // Direct DOM refs so window scroll drives zero React re-renders
   const introOverlayRef = useRef(null)
@@ -74,15 +76,32 @@ export default function App() {
       const scrollable = Math.max(1, rect.height - window.innerHeight)
       const progress = clamp01(-rect.top / scrollable)
       progressRef.current = progress
+
+      const curWinY = Math.round(window.scrollY || window.pageYOffset || 0)
+      const withinInnerSync =
+        lastInnerSyncedYRef.current >= 0 &&
+        Math.abs(curWinY - lastInnerSyncedYRef.current) <= 2 &&
+        performance.now() - lastInnerSyncAtRef.current < 120
+
+      if (!withinInnerSync) {
+        lastInnerSyncedYRef.current = -1
+        if (isMobile) {
+          phoneScrollRef.current.externalSeq += 1
+        } else {
+          screenScrollRef.current.externalSeq += 1
+        }
+      }
       syncHudToDom(progress)
     }
 
     updateProgress()
     window.addEventListener('scroll', updateProgress, { passive: true })
     window.addEventListener('resize', updateProgress, { passive: true })
+    window.visualViewport?.addEventListener('resize', updateProgress, { passive: true })
     return () => {
       window.removeEventListener('scroll', updateProgress)
       window.removeEventListener('resize', updateProgress)
+      window.visualViewport?.removeEventListener('resize', updateProgress)
     }
   }, [isMobile])
 
@@ -160,6 +179,30 @@ export default function App() {
     smoothScrollWindowTo(0, 950)
   }, [smoothScrollWindowTo])
 
+  const handleSyncInnerProgressToWindow = useCallback(
+    (ratio) => {
+      const el = scrollTrackRef.current
+      if (!el) return
+      const threshold = isMobile ? 0.24 : 0.2
+      const targetPct = threshold + (1 - threshold) * clamp01(ratio)
+      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight)
+      const targetY = Math.round(el.offsetTop + targetPct * scrollable)
+      progressRef.current = targetPct
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${targetPct})`
+      }
+      if (pctLabelRef.current) {
+        pctLabelRef.current.textContent = `${Math.round(targetPct * 100)}%`
+      }
+      if (Math.abs((window.scrollY || 0) - targetY) >= 1) {
+        lastInnerSyncedYRef.current = targetY
+        lastInnerSyncAtRef.current = performance.now()
+        window.scrollTo(0, targetY)
+      }
+    },
+    [isMobile],
+  )
+
   useEffect(() => {
     return () => {
       activeScrollAnimRef.current?.cancel()
@@ -179,6 +222,7 @@ export default function App() {
                   phoneScrollRef={phoneScrollRef}
                   onScrollToScreenRatio={handleScrollToPhoneRatio}
                   onScrollToWindowTop={handleScrollToWindowTop}
+                  onSyncInnerProgress={handleSyncInnerProgressToWindow}
                 />
               </Suspense>
             </div>
@@ -250,6 +294,7 @@ export default function App() {
                 screenScrollRef={screenScrollRef}
                 onScrollToScreenRatio={handleScrollToScreenRatio}
                 onScrollToWindowTop={handleScrollToWindowTop}
+                onSyncInnerProgress={handleSyncInnerProgressToWindow}
               />
             </Suspense>
           </div>

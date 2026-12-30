@@ -115,7 +115,7 @@ function SkillsSection({
     <section
       id="skills"
       className={`scroll-mt-16 border-t border-[#1F1F22] bg-[#0B0B0C] ${
-        mobile ? 'py-8' : compact ? 'py-14' : 'py-20 md:py-28'
+        mobile ? 'py-8' : compact ? 'pt-12 pb-12' : 'py-20 md:py-28'
       }`}
     >
       <div className={`mx-auto max-w-6xl ${mobile ? 'px-4' : compact ? 'px-6' : 'px-6 md:px-10'}`}>

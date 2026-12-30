@@ -72,6 +72,7 @@ function ScreenPortfolio({
   screenScrollRef,
   onScrollToScreenRatio,
   onScrollToWindowTop,
+  onSyncInnerProgress,
 }) {
   const screenRootRef = useRef(null)
   const viewportRef = useRef(null)
@@ -88,6 +89,10 @@ function ScreenPortfolio({
   const typingBadgeRef = useRef(null)
 
   const currentYRef = useRef(0)
+  const lastProgrammaticScrollTopRef = useRef(0)
+  const lastExternalSeqRef = useRef(-1)
+  const lastInnerInputAtRef = useRef(0)
+  const windowScrollActiveRef = useRef(false)
   const cachedTargetsRef = useRef({})
   const cachedMetricsRef = useRef({
     maxScroll: 0,
@@ -124,10 +129,6 @@ function ScreenPortfolio({
     const track = contentTrackRef.current
     if (!viewport || !track) return
 
-    if (viewport.scrollTop !== 0) {
-      viewport.scrollTop = 0
-    }
-
     const targets = {}
     track.querySelectorAll('[data-cursor-target]').forEach((node) => {
       const key = node.getAttribute('data-cursor-target')
@@ -155,8 +156,11 @@ function ScreenPortfolio({
       })
     }
 
+    const viewH = viewport.clientHeight || VIEW_HEIGHT
+    const prevMaxScroll = cachedMetricsRef.current.maxScroll
+    const maxScroll = Math.max(0, track.scrollHeight - viewH)
     cachedMetricsRef.current = {
-      maxScroll: Math.max(0, track.scrollHeight - VIEW_HEIGHT),
+      maxScroll,
       pTop,
       sTop,
       sH,
@@ -164,7 +168,14 @@ function ScreenPortfolio({
       cH,
       rows,
     }
-  }, [])
+    if (viewport.scrollTop > maxScroll) {
+      viewport.scrollTop = maxScroll
+      currentYRef.current = maxScroll
+      lastProgrammaticScrollTopRef.current = maxScroll
+    } else if (Math.abs(maxScroll - prevMaxScroll) > 1 && screenScrollRef.current.progress >= 0.99) {
+      windowScrollActiveRef.current = true
+    }
+  }, [screenScrollRef])
 
   // Subscribe to typing streams via DOM refs only (zero React re-renders)
   useEffect(() => {
@@ -279,20 +290,35 @@ function ScreenPortfolio({
     const tick = (now) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000))
       lastNow = now
+      const viewport = viewportRef.current
       const track = contentTrackRef.current
-      const { progress, isScreenOpen, openT } = screenScrollRef.current
+      const { progress, isScreenOpen, openT, externalSeq } = screenScrollRef.current
       const metrics = cachedMetricsRef.current
 
-      if (track) {
+      if (viewport && track) {
         const maxScroll = metrics.maxScroll
-        const targetY = progress * maxScroll
-        if (Math.abs(targetY - currentYRef.current) > 0.25) {
-          const smooth = 1 - Math.exp(-12 * dt)
-          currentYRef.current += (targetY - currentYRef.current) * smooth
-          if (Math.abs(targetY - currentYRef.current) <= 0.25) {
+        if (externalSeq !== lastExternalSeqRef.current) {
+          lastExternalSeqRef.current = externalSeq
+          windowScrollActiveRef.current = true
+        }
+
+        if (windowScrollActiveRef.current) {
+          const targetY = Math.max(0, Math.min(maxScroll, progress * maxScroll))
+          if (Math.abs(targetY - currentYRef.current) > 0.25) {
+            const smooth = 1 - Math.exp(-12 * dt)
+            currentYRef.current += (targetY - currentYRef.current) * smooth
+            if (Math.abs(targetY - currentYRef.current) <= 0.25) {
+              currentYRef.current = targetY
+              windowScrollActiveRef.current = false
+            }
+            viewport.scrollTop = currentYRef.current
+            lastProgrammaticScrollTopRef.current = viewport.scrollTop
+          } else {
             currentYRef.current = targetY
+            viewport.scrollTop = targetY
+            lastProgrammaticScrollTopRef.current = viewport.scrollTop
+            windowScrollActiveRef.current = false
           }
-          track.style.transform = `translate3d(0, ${-currentYRef.current}px, 0)`
         }
 
         const y = currentYRef.current
@@ -453,20 +479,44 @@ function ScreenPortfolio({
     [onScrollToScreenRatio],
   )
 
-  const handleViewportScroll = useCallback((e) => {
+  const handleRootScroll = useCallback((e) => {
     if (e.currentTarget.scrollTop !== 0) {
       e.currentTarget.scrollTop = 0
     }
   }, [])
 
+  const handleInnerUserInput = useCallback(() => {
+    lastInnerInputAtRef.current = performance.now()
+  }, [])
+
+  const handleViewportScroll = useCallback(
+    (e) => {
+      const viewport = e.currentTarget
+      const st = viewport.scrollTop
+      const isDirectInnerInput = performance.now() - lastInnerInputAtRef.current < 220
+      if (!isDirectInnerInput || Math.abs(st - lastProgrammaticScrollTopRef.current) <= 1.5) {
+        return
+      }
+      windowScrollActiveRef.current = false
+      currentYRef.current = st
+      lastProgrammaticScrollTopRef.current = st
+      const maxScroll = cachedMetricsRef.current.maxScroll
+      if (maxScroll > 0 && screenScrollRef.current.isScreenOpen) {
+        onSyncInnerProgress?.(st / maxScroll)
+      }
+    },
+    [onSyncInnerProgress, screenScrollRef],
+  )
+
   return (
     <div
       ref={screenRootRef}
-      className="relative h-[676px] w-[1080px] overflow-hidden border border-[#1F1F22] bg-[#0B0B0C] text-white select-none"
+      onScroll={handleRootScroll}
+      className="relative flex h-[676px] w-[1080px] flex-col overflow-hidden border border-[#1F1F22] bg-[#0B0B0C] text-white select-none"
       style={{ fontFamily: 'var(--font-sans)' }}
     >
-      {/* Top In-Screen Editorial Navbar */}
-      <header className="relative z-40 flex h-[48px] items-center justify-between border-b border-[#1F1F22] bg-[#0B0B0C]/98 px-6">
+      {/* Fixed Non-Scrolling Editorial Navbar Pinned Flush to Top Edge */}
+      <header className="relative z-40 flex h-[48px] shrink-0 items-center justify-between border-b border-[#1F1F22] bg-[#0B0B0C]/98 px-6">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -519,13 +569,16 @@ function ScreenPortfolio({
         </nav>
       </header>
 
-      {/* Scrolling Inner Viewport Container: strict position: relative & overflow: hidden for cursor clipping */}
-      <div
-        ref={viewportRef}
-        onScroll={handleViewportScroll}
-        className="relative h-[628px] w-full overflow-hidden"
-      >
-        <div ref={contentTrackRef} className="relative w-full will-change-transform">
+      {/* Dedicated Scrollable Viewport Body + Stationary Cursor Layer Below Navbar */}
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div
+          ref={viewportRef}
+          onScroll={handleViewportScroll}
+          onWheel={handleInnerUserInput}
+          onTouchMove={handleInnerUserInput}
+          className="no-scrollbar min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto"
+        >
+          <div ref={contentTrackRef} className="relative w-full">
           <div ref={aboutRef}>
             <IntroContent
               phase={phases.about}
@@ -568,6 +621,7 @@ function ScreenPortfolio({
               compact
               onScrollTop={onScrollToWindowTop}
             />
+          </div>
           </div>
         </div>
 
