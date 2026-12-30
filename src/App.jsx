@@ -211,9 +211,9 @@ export default function App() {
 
   if (isMobile) {
     return (
-      <div className="min-h-screen bg-[#0B0B0C] text-white">
-        <section ref={scrollTrackRef} className="relative h-[480dvh] w-full touch-pan-y">
-          <div className="sticky top-0 h-dvh w-full touch-pan-y overflow-clip bg-[#0B0B0C]">
+      <div className="min-h-[100svh] bg-[#0B0B0C] text-white">
+        <section ref={scrollTrackRef} className="relative h-[560dvh] w-full touch-pan-y">
+          <div className="fixed inset-0 h-[100dvh] min-h-[100svh] w-full touch-pan-y overflow-hidden bg-[#0B0B0C]">
             {/* Persistent 3D Smartphone Canvas */}
             <div className="absolute inset-0">
               <Suspense fallback={null}>
@@ -237,8 +237,8 @@ export default function App() {
                   PORTFOLIO // 2026
                 </span>
                 <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] text-[#C6F432] uppercase">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#C6F432]" />
-                  MECH_ENG &bull; AI
+                  <span className="h-1.5 w-1.5 bg-[#C6F432]" />
+                  MECH ENG / AI
                 </span>
               </div>
 
@@ -248,7 +248,7 @@ export default function App() {
                 </h1>
                 <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-white/65 uppercase">
                   <span>Scroll to Flip</span>
-                  <ArrowDown className="h-3.5 w-3.5 animate-bounce text-[#C6F432]" />
+                  <ArrowDown className="h-3.5 w-3.5 text-[#C6F432]" />
                 </div>
               </div>
             </div>
@@ -283,9 +283,9 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0B0C] text-white">
-      <section ref={scrollTrackRef} className="relative h-[460vh] w-full">
-        <div className="sticky top-0 h-screen w-full overflow-clip bg-[#0B0B0C]">
+    <div className="min-h-[100svh] bg-[#0B0B0C] text-white">
+      <section ref={scrollTrackRef} className="relative h-[530vh] w-full">
+        <div className="fixed inset-0 h-[100dvh] min-h-[100svh] w-full overflow-hidden bg-[#0B0B0C]">
           {/* Persistent 3D Laptop Canvas */}
           <div className="absolute inset-0">
             <Suspense fallback={null}>
@@ -309,8 +309,8 @@ export default function App() {
                 PORTFOLIO // 2026
               </span>
               <span className="flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-[#C6F432] uppercase">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#C6F432]" />
-                MECH_ENG &bull; TECH_BUILDER
+                <span className="h-1.5 w-1.5 bg-[#C6F432]" />
+                MECH ENG / TECH BUILDER
               </span>
             </div>
 
@@ -320,7 +320,7 @@ export default function App() {
               </h1>
               <div className="flex items-center gap-2.5 font-mono text-xs tracking-[0.24em] text-white/65 uppercase">
                 <span>Scroll to Open</span>
-                <ArrowDown className="h-3.5 w-3.5 animate-bounce text-[#C6F432]" />
+                <ArrowDown className="h-3.5 w-3.5 text-[#C6F432]" />
               </div>
             </div>
           </div>

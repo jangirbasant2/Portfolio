@@ -3,11 +3,14 @@ import { ArrowUpRight } from 'lucide-react'
 import IntroContent from './IntroContent'
 import ProjectsSection from './ProjectsSection'
 import SkillsSection from './SkillsSection'
+import CertificatesSection from './CertificatesSection'
+import CertificateLightbox from './CertificateLightbox'
 import ContactSection from './ContactSection'
 import AgentCursors, { getProjectRowTargets } from './AgentCursors'
+import { CERTIFICATES } from '../data/certificates'
 import { useTypingStore } from '../utils/typingStore'
 
-const SCREEN_HEIGHT = 676
+const SCREEN_HEIGHT = 651
 const HEADER_HEIGHT = 48
 const VIEW_HEIGHT = SCREEN_HEIGHT - HEADER_HEIGHT
 
@@ -15,6 +18,7 @@ const NAV_ITEMS = [
   { id: 'about', label: 'About' },
   { id: 'projects', label: 'Projects' },
   { id: 'skills', label: 'Skills' },
+  { id: 'certificates', label: 'Certificates' },
   { id: 'contact', label: 'Contact' },
 ]
 
@@ -29,6 +33,7 @@ const STATIC_TARGET_MAP = {
     'skill-pills-1',
     'skill-pills-2',
   ],
+  certificates: ['cert-header', 'cert-meta', 'cert-deck'],
   contact: ['contact-header', 'contact-card', 'contact-actions'],
 }
 
@@ -82,6 +87,7 @@ function ScreenPortfolio({
   const aboutRef = useRef(null)
   const projectsRef = useRef(null)
   const skillsRef = useRef(null)
+  const certificatesRef = useRef(null)
   const contactRef = useRef(null)
 
   // Direct refs for typing status badge so typing never re-renders ScreenPortfolio
@@ -99,6 +105,8 @@ function ScreenPortfolio({
     pTop: 9999,
     sTop: 9999,
     sH: 420,
+    certTop: 9999,
+    certH: 460,
     cTop: 9999,
     cH: 420,
     rows: [{ top: 9999, height: 420 }],
@@ -109,12 +117,14 @@ function ScreenPortfolio({
     about: 'hidden',
     'projects-row-0': 'hidden',
     skills: 'hidden',
+    certificates: 'hidden',
     contact: 'hidden',
   })
   const phasesRef = useRef({
     about: 'unbuilt',
     'projects-row-0': 'unbuilt',
     skills: 'unbuilt',
+    certificates: 'unbuilt',
     contact: 'unbuilt',
   })
   const openHystRef = useRef(false)
@@ -123,6 +133,7 @@ function ScreenPortfolio({
   const [phases, setPhases] = useState(phasesRef.current)
   const [targetStates, setTargetStates] = useState(INITIAL_TARGET_STATES)
   const [activeSection, setActiveSection] = useState('about')
+  const [lightboxIdx, setLightboxIdx] = useState(null)
 
   const measureAndCacheLayout = useCallback(() => {
     const viewport = viewportRef.current
@@ -140,6 +151,8 @@ function ScreenPortfolio({
     const pH = projectsRef.current?.offsetHeight ?? 420
     const sTop = skillsRef.current?.offsetTop ?? 9999
     const sH = skillsRef.current?.offsetHeight ?? 420
+    const certTop = certificatesRef.current?.offsetTop ?? 9999
+    const certH = certificatesRef.current?.offsetHeight ?? 460
     const cTop = contactRef.current?.offsetTop ?? 9999
     const cH = contactRef.current?.offsetHeight ?? 420
 
@@ -164,6 +177,8 @@ function ScreenPortfolio({
       pTop,
       sTop,
       sH,
+      certTop,
+      certH,
       cTop,
       cH,
       rows,
@@ -182,8 +197,8 @@ function ScreenPortfolio({
     const syncBadge = () => {
       const active = useTypingStore.getState?.().activeStreams > 0 || false
       if (typingDotRef.current) {
-        typingDotRef.current.className = `h-2 w-2 rounded-full bg-[#C6F432] ${
-          active ? 'animate-ping' : ''
+        typingDotRef.current.className = `h-2 w-2 bg-[#C6F432] transition-opacity ${
+          active ? 'opacity-100' : 'opacity-80'
         }`
       }
       if (typingBadgeRef.current) {
@@ -322,7 +337,7 @@ function ScreenPortfolio({
         }
 
         const y = currentYRef.current
-        const { pTop, sTop, sH, cTop, cH, rows } = metrics
+        const { pTop, sTop, sH, certTop, certH, cTop, cH, rows } = metrics
 
         // Hysteresis on lid opening (construct >= 0.65, deconstruct <= 0.30)
         const normalizedOpenT = openT ?? (isScreenOpen ? 1 : 0)
@@ -378,6 +393,13 @@ function ScreenPortfolio({
           !screenReady || skillsReveal <= 0.15,
         )
 
+        const certReveal = getRevealProgress(certTop, certH, y)
+        evaluateSection(
+          'certificates',
+          screenReady && certReveal >= 0.35,
+          !screenReady || certReveal <= 0.15,
+        )
+
         const contactReveal = getRevealProgress(cTop, cH, y)
         evaluateSection(
           'contact',
@@ -398,6 +420,7 @@ function ScreenPortfolio({
 
         let currentSec = 'about'
         if (y + 240 >= cTop) currentSec = 'contact'
+        else if (y + 240 >= certTop) currentSec = 'certificates'
         else if (y + 240 >= sTop) currentSec = 'skills'
         else if (y + 240 >= pTop) currentSec = 'projects'
 
@@ -466,18 +489,34 @@ function ScreenPortfolio({
 
   const handleNavigate = useCallback(
     (sectionId) => {
-      const { maxScroll, pTop, sTop, cTop } = cachedMetricsRef.current
+      const { maxScroll, pTop, sTop, certTop, cTop } = cachedMetricsRef.current
       if (maxScroll <= 0) {
         onScrollToScreenRatio(0)
         return
       }
-      const map = { about: 0, projects: pTop, skills: sTop, contact: cTop }
+      const map = {
+        about: 0,
+        projects: pTop,
+        skills: sTop,
+        certificates: certTop,
+        contact: cTop,
+      }
       const offset = map[sectionId] ?? 0
       const ratio = Math.max(0, Math.min(1, offset / maxScroll))
       onScrollToScreenRatio(ratio)
     },
     [onScrollToScreenRatio],
   )
+
+  const handleCloseLightbox = useCallback(() => setLightboxIdx(null), [])
+  const handlePrevLightbox = useCallback(() => {
+    setLightboxIdx((prev) =>
+      prev === null ? null : (prev - 1 + CERTIFICATES.length) % CERTIFICATES.length,
+    )
+  }, [])
+  const handleNextLightbox = useCallback(() => {
+    setLightboxIdx((prev) => (prev === null ? null : (prev + 1) % CERTIFICATES.length))
+  }, [])
 
   const handleRootScroll = useCallback((e) => {
     if (e.currentTarget.scrollTop !== 0) {
@@ -512,18 +551,18 @@ function ScreenPortfolio({
     <div
       ref={screenRootRef}
       onScroll={handleRootScroll}
-      className="relative flex h-[676px] w-[1080px] flex-col overflow-hidden border border-[#1F1F22] bg-[#0B0B0C] text-white select-none"
+      className="relative flex h-[651px] w-[1152px] flex-col overflow-hidden rounded-[6px] bg-[#0B0B0C] text-white select-none"
       style={{ fontFamily: 'var(--font-sans)' }}
     >
       {/* Fixed Non-Scrolling Editorial Navbar Pinned Flush to Top Edge */}
-      <header className="relative z-40 flex h-[48px] shrink-0 items-center justify-between border-b border-[#1F1F22] bg-[#0B0B0C]/98 px-6">
+      <header className="relative z-40 flex h-[48px] shrink-0 items-center justify-between border-b border-[#1F1F22] bg-[#0B0B0C] px-7">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => handleNavigate('about')}
             className="flex cursor-pointer items-center gap-2.5 text-left"
           >
-            <span ref={typingDotRef} className="h-2 w-2 rounded-full bg-[#C6F432]" />
+            <span ref={typingDotRef} className="h-2 w-2 bg-[#C6F432]" />
             <span className="font-display text-sm font-bold tracking-[0.12em] text-white uppercase">
               BASANT JANGIR
             </span>
@@ -537,7 +576,7 @@ function ScreenPortfolio({
           </span>
         </div>
 
-        <nav aria-label="Laptop Screen Navigation" className="flex items-center gap-6">
+        <nav aria-label="Laptop Screen Navigation" className="flex items-center gap-5">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id
             return (
@@ -612,6 +651,16 @@ function ScreenPortfolio({
               compact
             />
           </div>
+          <div ref={certificatesRef}>
+            <CertificatesSection
+              phase={phases.certificates}
+              headerPhase={targetStates['cert-header']}
+              metaPhase={targetStates['cert-meta']}
+              deckPhase={targetStates['cert-deck']}
+              compact
+              onInspectCertificate={setLightboxIdx}
+            />
+          </div>
           <div ref={contactRef}>
             <ContactSection
               phase={phases.contact}
@@ -634,6 +683,13 @@ function ScreenPortfolio({
           onSectionComplete={handleSectionComplete}
         />
       </div>
+
+      <CertificateLightbox
+        activeIndex={lightboxIdx}
+        onClose={handleCloseLightbox}
+        onPrev={handlePrevLightbox}
+        onNext={handleNextLightbox}
+      />
     </div>
   )
 }

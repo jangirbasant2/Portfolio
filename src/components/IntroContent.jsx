@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { ArrowDownRight, Terminal } from 'lucide-react'
+import { ArrowDownRight } from 'lucide-react'
 import TypewriterText from './TypewriterText'
 
 function getAnimClass(phase) {
@@ -29,7 +29,7 @@ function IntroContent({
         mobile
           ? 'px-4 py-5'
           : compact
-            ? 'min-h-[612px] px-6 pt-8 pb-8'
+            ? 'min-h-[584px] px-7 py-6'
             : 'px-6 pt-20 pb-12 md:px-10 md:pt-24'
       }`}
     >
@@ -49,9 +49,8 @@ function IntroContent({
                 mobile ? 'text-[10px]' : 'gap-2.5 text-xs tracking-[0.2em]'
               }`}
             >
-              <Terminal className="h-3.5 w-3.5 shrink-0" />
               <TypewriterText
-                text={mobile ? '// ABOUT' : '// ABOUT • PROFILE'}
+                text={mobile ? '00 / ABOUT' : '00 / PROFILE'}
                 active={isTypingActive}
                 speed={15}
                 delay={20}
@@ -63,7 +62,7 @@ function IntroContent({
                 mobile ? 'text-[10px]' : 'text-xs tracking-[0.16em]'
               }`}
             >
-              SYS_STATUS: ACTIVE
+              MECH ENG / AI SYSTEMS
             </span>
           </div>
 
@@ -142,7 +141,7 @@ function IntroContent({
               <button
                 type="button"
                 onClick={() => onNavigate('projects')}
-                className={`inline-flex cursor-pointer items-center justify-center gap-2 bg-[#C6F432] font-mono text-xs font-semibold tracking-[0.16em] text-[#0B0B0C] uppercase transition-transform hover:-translate-y-0.5 ${
+                className={`inline-flex cursor-pointer items-center justify-center gap-2 bg-[#C6F432] font-mono text-xs font-semibold tracking-[0.16em] text-[#0B0B0C] uppercase transition-colors hover:bg-[#d6ff52] active:scale-[0.99] ${
                   mobile ? 'min-h-[44px] w-full px-4 py-3' : 'px-6 py-3'
                 }`}
               >

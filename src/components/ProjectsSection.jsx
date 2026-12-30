@@ -126,6 +126,7 @@ const ProjectPreviewImage = memo(function ProjectPreviewImage({
   readmeSrc,
   repoName,
   revealPhase,
+  mobile = false,
 }) {
   const candidates = useMemo(() => {
     const list = []
@@ -157,20 +158,19 @@ const ProjectPreviewImage = memo(function ProjectPreviewImage({
           <img
             src={activeSrc}
             alt={`${title} preview`}
-            loading="lazy"
             decoding="async"
             onError={handleImgError}
-            className="h-full w-full object-cover object-center transition-transform duration-500 ease-out will-change-transform group-hover:scale-105"
+            className="h-full w-full object-cover object-center transition-opacity duration-200"
           />
         ) : (
-          <div className="relative flex h-full w-full flex-col justify-between border border-[#C6F432]/30 bg-[#0B0B0C] p-4 transition-transform duration-500 ease-out will-change-transform group-hover:scale-105">
+          <div className="relative flex h-full w-full flex-col justify-between border border-[#C6F432]/30 bg-[#0B0B0C] p-4">
             <span className="absolute top-0 right-0 h-3.5 w-3.5 border-t-2 border-r-2 border-[#C6F432]" />
             <span className="absolute bottom-0 left-0 h-3.5 w-3.5 border-b-2 border-l-2 border-[#C6F432]" />
 
             <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#C6F432]" />
+              <span className="h-1.5 w-1.5 bg-[#C6F432]" />
               <span className="font-mono text-[10px] tracking-[0.16em] text-white/45 uppercase">
-                PREVIEW // 16:9
+                GITHUB // REPO
               </span>
             </div>
 
@@ -183,7 +183,7 @@ const ProjectPreviewImage = memo(function ProjectPreviewImage({
         )}
       </div>
 
-      {revealPhase === 'construct' && (
+      {!mobile && revealPhase === 'construct' && (
         <div
           aria-hidden="true"
           className="scanline-sweep-track pointer-events-none absolute inset-0 overflow-hidden"
@@ -246,6 +246,7 @@ const ProjectCard = memo(function ProjectCard({
               readmeSrc={repo.readmeImage}
               repoName={repo.name}
               revealPhase={imgPhase}
+              mobile={mobile}
             />
           </div>
 
@@ -320,7 +321,7 @@ const ProjectCard = memo(function ProjectCard({
               href={liveDemoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 bg-[#C6F432] px-3 py-1.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-[#0B0B0C] uppercase transition-transform hover:-translate-y-0.5"
+              className="inline-flex items-center gap-1.5 bg-[#C6F432] px-3 py-1.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-[#0B0B0C] uppercase transition-colors hover:bg-[#d6ff52] active:scale-[0.99]"
             >
               <span>Live Demo</span>
               <ExternalLink className="h-3 w-3" />
@@ -452,10 +453,10 @@ function ProjectsSection({
     <section
       id="projects"
       className={`scroll-mt-16 border-t border-[#1F1F22] bg-[#0B0B0C] ${
-        mobile ? 'py-8' : compact ? 'py-14' : 'py-20 md:py-28'
+        mobile ? 'py-8' : compact ? 'py-12' : 'py-20 md:py-28'
       }`}
     >
-      <div className={`mx-auto max-w-6xl ${mobile ? 'px-4' : compact ? 'px-6' : 'px-6 md:px-10'}`}>
+      <div className={`mx-auto max-w-6xl ${mobile ? 'px-4' : compact ? 'px-7' : 'px-6 md:px-10'}`}>
         <div
           data-cursor-target="projects-header"
           className={`flex justify-between border-b border-[#1F1F22] ${
@@ -469,7 +470,7 @@ function ProjectsSection({
           <div className={headerAnim}>
             <p className="font-mono text-xs tracking-[0.2em] text-[#C6F432] uppercase">
               <TypewriterText
-                text="// 01 • SELECTED WORK"
+                text="01 / SELECTED WORK"
                 active={headerConstructed}
                 speed={16}
                 delay={30}

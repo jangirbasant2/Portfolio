@@ -3,9 +3,12 @@ import { ArrowUpRight, Menu, X } from 'lucide-react'
 import IntroContent from './IntroContent'
 import ProjectsSection from './ProjectsSection'
 import SkillsSection from './SkillsSection'
+import CertificatesSection from './CertificatesSection'
+import CertificateLightbox from './CertificateLightbox'
 import ContactSection from './ContactSection'
+import { CERTIFICATES } from '../data/certificates'
 
-const PHONE_SCREEN_HEIGHT = 796
+const PHONE_SCREEN_HEIGHT = 800
 const PHONE_HEADER_HEIGHT = 52
 const PHONE_VIEW_HEIGHT = PHONE_SCREEN_HEIGHT - PHONE_HEADER_HEIGHT
 
@@ -13,7 +16,8 @@ const NAV_ITEMS = [
   { id: 'about', index: '00', label: 'About' },
   { id: 'projects', index: '01', label: 'Projects' },
   { id: 'skills', index: '02', label: 'Skills' },
-  { id: 'contact', index: '03', label: 'Contact' },
+  { id: 'certificates', index: '03', label: 'Certificates' },
+  { id: 'contact', index: '04', label: 'Contact' },
 ]
 
 function PhoneScreenPortfolio({
@@ -26,6 +30,7 @@ function PhoneScreenPortfolio({
   const contentTrackRef = useRef(null)
   const projectsRef = useRef(null)
   const skillsRef = useRef(null)
+  const certificatesRef = useRef(null)
   const contactRef = useRef(null)
 
   const currentYRef = useRef(0)
@@ -37,12 +42,14 @@ function PhoneScreenPortfolio({
     maxScroll: 0,
     pTop: 9999,
     sTop: 9999,
+    certTop: 9999,
     cTop: 9999,
   })
   const activeSectionRef = useRef('about')
 
   const [activeSection, setActiveSection] = useState('about')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [lightboxIdx, setLightboxIdx] = useState(null)
 
   const measureLayout = useCallback(() => {
     const viewport = viewportRef.current
@@ -56,6 +63,7 @@ function PhoneScreenPortfolio({
       maxScroll,
       pTop: projectsRef.current?.offsetTop ?? 9999,
       sTop: skillsRef.current?.offsetTop ?? 9999,
+      certTop: certificatesRef.current?.offsetTop ?? 9999,
       cTop: contactRef.current?.offsetTop ?? 9999,
     }
     if (viewport.scrollTop > maxScroll) {
@@ -100,7 +108,7 @@ function PhoneScreenPortfolio({
       const viewport = viewportRef.current
       const track = contentTrackRef.current
       const { progress, externalSeq } = phoneScrollRef.current
-      const { maxScroll, pTop, sTop, cTop } = metricsRef.current
+      const { maxScroll, pTop, sTop, certTop, cTop } = metricsRef.current
 
       if (viewport && track) {
         if (externalSeq !== lastExternalSeqRef.current) {
@@ -130,6 +138,7 @@ function PhoneScreenPortfolio({
         const y = currentYRef.current
         let nextSec = 'about'
         if (y + 220 >= cTop) nextSec = 'contact'
+        else if (y + 220 >= certTop) nextSec = 'certificates'
         else if (y + 220 >= sTop) nextSec = 'skills'
         else if (y + 220 >= pTop) nextSec = 'projects'
 
@@ -149,18 +158,34 @@ function PhoneScreenPortfolio({
   const handleNavigate = useCallback(
     (sectionId) => {
       setMenuOpen(false)
-      const { maxScroll, pTop, sTop, cTop } = metricsRef.current
+      const { maxScroll, pTop, sTop, certTop, cTop } = metricsRef.current
       if (maxScroll <= 0) {
         onScrollToScreenRatio(0)
         return
       }
-      const map = { about: 0, projects: pTop, skills: sTop, contact: cTop }
+      const map = {
+        about: 0,
+        projects: pTop,
+        skills: sTop,
+        certificates: certTop,
+        contact: cTop,
+      }
       const offset = map[sectionId] ?? 0
       const ratio = Math.max(0, Math.min(1, offset / maxScroll))
       onScrollToScreenRatio(ratio)
     },
     [onScrollToScreenRatio],
   )
+
+  const handleCloseLightbox = useCallback(() => setLightboxIdx(null), [])
+  const handlePrevLightbox = useCallback(() => {
+    setLightboxIdx((prev) =>
+      prev === null ? null : (prev - 1 + CERTIFICATES.length) % CERTIFICATES.length,
+    )
+  }, [])
+  const handleNextLightbox = useCallback(() => {
+    setLightboxIdx((prev) => (prev === null ? null : (prev + 1) % CERTIFICATES.length))
+  }, [])
 
   const handleRootScroll = useCallback((e) => {
     if (e.currentTarget.scrollTop !== 0) {
@@ -194,17 +219,17 @@ function PhoneScreenPortfolio({
   return (
     <div
       onScroll={handleRootScroll}
-      className="relative flex h-[796px] w-[375px] flex-col overflow-hidden rounded-[22px] border border-[#1F1F22] bg-[#0B0B0C] text-white select-none"
+      className="relative flex h-[800px] w-[375px] flex-col overflow-hidden rounded-[30px] bg-[#0B0B0C] text-white select-none"
       style={{ fontFamily: 'var(--font-sans)' }}
     >
       {/* Fixed Non-Scrolling Compact Mobile Header Pinned Flush to Top Edge */}
-      <header className="relative z-40 flex h-[52px] shrink-0 items-center justify-between border-b border-[#1F1F22] bg-[#0B0B0C]/98 px-4">
+      <header className="relative z-40 flex h-[52px] shrink-0 items-center justify-between border-b border-[#1F1F22] bg-[#0B0B0C] px-5">
         <button
           type="button"
           onClick={() => handleNavigate('about')}
-          className="flex min-h-[40px] cursor-pointer items-center gap-2 text-left"
+          className="flex min-h-[44px] cursor-pointer items-center gap-2 text-left"
         >
-          <span className="h-2 w-2 shrink-0 rounded-full bg-[#C6F432]" />
+          <span className="h-2 w-2 shrink-0 bg-[#C6F432]" />
           <span className="font-display text-xs font-bold tracking-[0.12em] text-white uppercase">
             BASANT JANGIR
           </span>
@@ -219,7 +244,7 @@ function PhoneScreenPortfolio({
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-[#1F1F22] bg-[#0B0B0C] text-white transition-colors hover:border-[#C6F432] hover:text-[#C6F432]"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-[#1F1F22] bg-[#0B0B0C] text-white transition-colors hover:border-[#C6F432] hover:text-[#C6F432]"
           >
             {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -286,12 +311,27 @@ function PhoneScreenPortfolio({
             <div ref={skillsRef}>
               <SkillsSection mobile phase="construct" />
             </div>
+            <div ref={certificatesRef}>
+              <CertificatesSection
+                mobile
+                phase="construct"
+                onInspectCertificate={setLightboxIdx}
+              />
+            </div>
             <div ref={contactRef}>
               <ContactSection mobile phase="construct" onScrollTop={onScrollToWindowTop} />
             </div>
           </div>
         </div>
       </div>
+
+      <CertificateLightbox
+        mobile
+        activeIndex={lightboxIdx}
+        onClose={handleCloseLightbox}
+        onPrev={handlePrevLightbox}
+        onNext={handleNextLightbox}
+      />
     </div>
   )
 }

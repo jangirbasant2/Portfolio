@@ -155,6 +155,28 @@ function getSectionChoreography(section) {
         ],
       }
 
+    case 'certificates':
+      return {
+        allTargets: ['cert-header', 'cert-meta', 'cert-deck'],
+        boxes: [
+          { cursorIdx: 1, domKey: 'cert-deck', targetKey: 'cert-deck', tStart: 120, tEnd: 370 },
+        ],
+        clicks: [
+          { cursorIdx: 3, domKey: 'cert-header', targetKey: 'cert-header', tClick: 250 },
+        ],
+        drags: [
+          {
+            cursorIdx: 0,
+            domKey: 'cert-meta',
+            targetKey: 'cert-meta',
+            pillLabel: 'Verified PDF',
+            fromSide: 'left',
+            tPickup: 280,
+            tDrop: 580,
+          },
+        ],
+      }
+
     case 'contact':
       return {
         allTargets: ['contact-header', 'contact-card', 'contact-actions'],

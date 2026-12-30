@@ -55,7 +55,9 @@ const SkillGroupCard = memo(function SkillGroupCard({
             <span className="font-mono text-xs tracking-[0.18em] text-[#C6F432]">
               {group.index}
             </span>
-            <span className="h-1.5 w-1.5 rounded-full bg-[#1F1F22]" />
+            <span className="font-mono text-[10px] tracking-[0.16em] text-white/40 uppercase">
+              {group.items.length} TOOLS
+            </span>
           </div>
 
           <h3
@@ -118,7 +120,7 @@ function SkillsSection({
         mobile ? 'py-8' : compact ? 'pt-12 pb-12' : 'py-20 md:py-28'
       }`}
     >
-      <div className={`mx-auto max-w-6xl ${mobile ? 'px-4' : compact ? 'px-6' : 'px-6 md:px-10'}`}>
+      <div className={`mx-auto max-w-6xl ${mobile ? 'px-4' : compact ? 'px-7' : 'px-6 md:px-10'}`}>
         <div
           data-cursor-target="skills-header"
           className={`border-b border-[#1F1F22] ${mobile ? 'mb-6 pb-4' : 'mb-10 pb-6'} ${getAnimClass(
@@ -127,7 +129,7 @@ function SkillsSection({
         >
           <p className="font-mono text-xs tracking-[0.2em] text-[#C6F432] uppercase">
             <TypewriterText
-              text="// 02 • CAPABILITIES"
+              text="02 / CAPABILITIES"
               active={headerConstructed}
               speed={16}
               delay={20}

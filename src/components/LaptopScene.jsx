@@ -110,7 +110,10 @@ function LaptopRigController({
 
   const heroPos = useMemo(() => new THREE.Vector3(1.85, 1.45, 4.15), [])
   const heroLook = useMemo(() => new THREE.Vector3(0, -0.05, 0.05), [])
-  const lockedLook = useMemo(() => new THREE.Vector3(0, 1.22, -1.38), [])
+  // Calibrated perpendicular to ASUS TUF Dash F15 lid (-13.4 deg world tilt) centered on lid/bezel frame
+  const lockedLook = useMemo(() => new THREE.Vector3(0.0004, 1.312, -1.448), [])
+  const screenNormal = useMemo(() => new THREE.Vector3(-0.0004, 0.2355, 0.9719).normalize(), [])
+  const screenTiltRad = useMemo(() => THREE.MathUtils.degToRad(0.222), [])
 
   useFrame((_, delta) => {
     const rawTarget = clamp01(progressRef.current)
@@ -184,10 +187,15 @@ function LaptopRigController({
     }
 
     const aspect = size.width / Math.max(1, size.height)
-    const narrowFactor = aspect < 1.56 ? Math.min(2.05, 1.56 / aspect) : 1
-    const lockedPosX = 0
-    const lockedPosY = 1.6 + (narrowFactor - 1) * 0.25
-    const lockedPosZ = 1.82 + (narrowFactor - 1) * 3.15
+    // Match 3.2372w x 2.0139h lid cleanly inside viewport across 1280px, 1440px, and portrait-narrow windows
+    const halfFovTan = Math.tan(THREE.MathUtils.degToRad(19))
+    const distVert = 2.014 / (0.875 * 2 * halfFovTan)
+    const distHoriz = 3.2372 / (0.9 * 2 * halfFovTan * Math.max(0.55, aspect))
+    const lockedDist = Math.max(distVert, distHoriz)
+
+    const lockedPosX = lockedLook.x + screenNormal.x * lockedDist
+    const lockedPosY = lockedLook.y + screenNormal.y * lockedDist
+    const lockedPosZ = lockedLook.z + screenNormal.z * lockedDist
 
     const camT = easeInOutCubic(phase1)
     camTargetPos.set(
@@ -232,21 +240,30 @@ function LaptopRigController({
         />
       </Suspense>
 
-      {/* Screen Mount without raycast occlude for 0 per-frame raycast cost */}
+      {/* Calibrated 16:9 Screen Mount aligned flush to ASUS TUF Dash F15 inner bezel mouth */}
       <group ref={screenAnchorRef}>
-        <mesh position={[0, 1.195, -0.038]}>
-          <planeGeometry args={[3.16, 1.96]} />
+        <mesh position={[0, 1.2577, -0.058]} rotation={[screenTiltRad, 0, 0]}>
+          <planeGeometry args={[3.142, 1.778]} />
           <meshBasicMaterial color="#0B0B0C" toneMapped={false} />
         </mesh>
 
         <Html
           transform
           portal={htmlPortalRef}
-          position={[0, 1.202, -0.03]}
-          scale={0.1155}
+          position={[0, 1.2577, -0.055]}
+          rotation={[screenTiltRad, 0, 0]}
+          scale={0.109}
           zIndexRange={[20, 0]}
         >
-          <div ref={screenHtmlWrapRef} style={{ opacity: 0, pointerEvents: 'none' }}>
+          <div
+            ref={screenHtmlWrapRef}
+            style={{
+              opacity: 0,
+              pointerEvents: 'none',
+              borderRadius: '6px',
+              overflow: 'hidden',
+            }}
+          >
             <ScreenPortfolio
               screenScrollRef={screenScrollRef}
               onScrollToScreenRatio={onScrollToScreenRatio}

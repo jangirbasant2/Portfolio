@@ -98,10 +98,10 @@ function ContactSection({
     <footer
       id="contact"
       className={`scroll-mt-16 border-t border-[#1F1F22] bg-[#0B0B0C] ${
-        mobile ? 'pt-7 pb-12' : compact ? 'pt-10 pb-14' : 'pt-20 pb-12 md:pt-28'
+        mobile ? 'pt-7 pb-12' : compact ? 'pt-10 pb-10' : 'pt-20 pb-12 md:pt-28'
       }`}
     >
-      <div className={`mx-auto max-w-6xl ${mobile ? 'px-4' : compact ? 'px-6' : 'px-6 md:px-10'}`}>
+      <div className={`mx-auto max-w-6xl ${mobile ? 'px-4' : compact ? 'px-7' : 'px-6 md:px-10'}`}>
         <div data-cursor-target="contact-card">
           <div
             className={`border border-[#1F1F22] bg-[#0B0B0C] ${
@@ -111,7 +111,7 @@ function ContactSection({
             <div data-cursor-target="contact-header">
               <p className="font-mono text-xs tracking-[0.2em] text-[#C6F432] uppercase">
                 <TypewriterText
-                  text="// 03 • GET IN TOUCH"
+                  text="04 / CONTACT"
                   active={isConstructed}
                   speed={16}
                   delay={20}
@@ -163,8 +163,8 @@ function ContactSection({
                 >
                   <a
                     href={`mailto:${EMAIL}`}
-                    className={`inline-flex w-full items-center justify-center gap-2 bg-[#C6F432] font-mono font-semibold tracking-[0.12em] whitespace-nowrap text-[#0B0B0C] uppercase transition-transform hover:-translate-y-0.5 ${
-                      mobile ? 'min-h-[44px] px-4 py-3 text-[11px]' : 'px-5 py-3 text-xs tracking-[0.14em]'
+                    className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 bg-[#C6F432] font-mono font-semibold tracking-[0.12em] whitespace-nowrap text-[#0B0B0C] uppercase transition-colors hover:bg-[#d6ff52] active:scale-[0.99] ${
+                      mobile ? 'px-4 py-3 text-[11px]' : 'px-5 py-3 text-xs tracking-[0.14em]'
                     }`}
                   >
                     <Mail className="h-4 w-4 shrink-0" />
@@ -174,8 +174,8 @@ function ContactSection({
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 border border-[#1F1F22] bg-[#0B0B0C] font-mono tracking-[0.12em] whitespace-nowrap text-white uppercase transition-colors hover:border-[#C6F432] hover:text-[#C6F432] ${
-                      mobile ? 'min-h-[44px] px-4 py-3 text-[11px]' : 'px-5 py-3 text-xs tracking-[0.14em]'
+                    className={`inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 border border-[#1F1F22] bg-[#0B0B0C] font-mono tracking-[0.12em] whitespace-nowrap text-white uppercase transition-colors hover:border-[#C6F432] hover:text-[#C6F432] ${
+                      mobile ? 'px-4 py-3 text-[11px]' : 'px-5 py-3 text-xs tracking-[0.14em]'
                     }`}
                   >
                     {copied ? (
