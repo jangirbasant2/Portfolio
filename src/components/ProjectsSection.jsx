@@ -201,6 +201,7 @@ const ProjectCard = memo(function ProjectCard({
   cardPhase,
   imgPhase,
   tagsPhase,
+  mobile = false,
 }) {
   const cardKey = `project-card-${idx}`
   const imgKey = `project-img-${idx}`
@@ -233,9 +234,9 @@ const ProjectCard = memo(function ProjectCard({
   return (
     <div data-cursor-target={cardKey} className="h-full">
       <article
-        className={`group flex h-full flex-col justify-between border border-[#1F1F22] bg-[#0B0B0C] p-5 transition-colors duration-200 hover:border-[#C6F432] ${getAnimClass(
-          cardPhase,
-        )}`}
+        className={`group flex h-full flex-col justify-between border border-[#1F1F22] bg-[#0B0B0C] transition-colors duration-200 hover:border-[#C6F432] ${
+          mobile ? 'p-4' : 'p-5'
+        } ${getAnimClass(cardPhase)}`}
       >
         <div>
           <div data-cursor-target={imgKey}>
@@ -269,11 +270,19 @@ const ProjectCard = memo(function ProjectCard({
             </div>
           </div>
 
-          <h3 className="mt-3.5 font-display text-xl font-bold tracking-tight text-white transition-colors group-hover:text-[#C6F432]">
+          <h3
+            className={`font-display font-bold tracking-tight text-white transition-colors group-hover:text-[#C6F432] ${
+              mobile ? 'mt-3 text-lg' : 'mt-3.5 text-xl'
+            }`}
+          >
             {formattedTitle}
           </h3>
 
-          <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-white/68">
+          <p
+            className={`line-clamp-3 leading-relaxed text-white/68 ${
+              mobile ? 'mt-2 text-[13px]' : 'mt-2.5 text-sm'
+            }`}
+          >
             {repo.description?.trim() || 'Open-source project on GitHub'}
           </p>
 
@@ -347,6 +356,7 @@ function ProjectsSection({
   rowPhases = null,
   targetStates = null,
   compact = false,
+  mobile = false,
   onReposLoaded,
 }) {
   const [repos, setRepos] = useState([])
@@ -442,14 +452,18 @@ function ProjectsSection({
     <section
       id="projects"
       className={`scroll-mt-16 border-t border-[#1F1F22] bg-[#0B0B0C] ${
-        compact ? 'py-14' : 'py-20 md:py-28'
+        mobile ? 'py-8' : compact ? 'py-14' : 'py-20 md:py-28'
       }`}
     >
-      <div className={`mx-auto max-w-6xl ${compact ? 'px-6' : 'px-6 md:px-10'}`}>
+      <div className={`mx-auto max-w-6xl ${mobile ? 'px-4' : compact ? 'px-6' : 'px-6 md:px-10'}`}>
         <div
           data-cursor-target="projects-header"
-          className={`mb-10 flex justify-between gap-6 border-b border-[#1F1F22] pb-6 ${
-            compact ? 'flex-row items-end' : 'flex-col md:flex-row md:items-end'
+          className={`flex justify-between border-b border-[#1F1F22] ${
+            mobile
+              ? 'mb-6 flex-col items-start gap-3 pb-4'
+              : compact
+                ? 'mb-10 flex-row items-end gap-6 pb-6'
+                : 'mb-10 flex-col gap-6 pb-6 md:flex-row md:items-end'
           }`}
         >
           <div className={headerAnim}>
@@ -462,20 +476,30 @@ function ProjectsSection({
                 showCursor={false}
               />
             </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
+            <h2
+              className={`font-display font-bold tracking-tight text-white ${
+                mobile ? 'mt-2 text-2xl' : 'mt-3 text-3xl sm:text-4xl md:text-5xl'
+              }`}
+            >
               <TypewriterText text="Projects" active={headerConstructed} speed={28} delay={220} />
             </h2>
           </div>
 
-          <div className={`flex flex-wrap items-center gap-3 ${headerAnim}`}>
-            <span className="font-mono text-[11px] tracking-[0.14em] text-white/45 uppercase">
+          <div
+            className={`flex flex-wrap items-center gap-3 ${
+              mobile ? 'w-full justify-between' : ''
+            } ${headerAnim}`}
+          >
+            <span className="font-mono text-[10px] tracking-[0.14em] text-white/45 uppercase sm:text-[11px]">
               {repoCountLabel}
             </span>
             <a
               href={GITHUB_PROFILE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-2 border border-[#1F1F22] px-4 py-2 font-mono text-xs tracking-[0.14em] text-white/80 uppercase transition-colors hover:border-[#C6F432] hover:text-[#C6F432]"
+              className={`inline-flex w-fit items-center gap-2 border border-[#1F1F22] font-mono tracking-[0.14em] text-white/80 uppercase transition-colors hover:border-[#C6F432] hover:text-[#C6F432] ${
+                mobile ? 'min-h-[38px] px-3 py-1.5 text-[10px]' : 'px-4 py-2 text-xs'
+              }`}
             >
               <span>github.com/{GITHUB_USER}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -483,8 +507,16 @@ function ProjectsSection({
           </div>
         </div>
 
-        {/* Unified 2-Column Grid: Dynamically Synced GitHub Repositories */}
-        <div className={compact ? 'grid grid-cols-2 gap-5' : 'grid grid-cols-1 gap-5 md:grid-cols-2'}>
+        {/* Unified 2-Column Grid (1-Column on Mobile Phone View) */}
+        <div
+          className={
+            mobile
+              ? 'grid grid-cols-1 gap-4'
+              : compact
+                ? 'grid grid-cols-2 gap-5'
+                : 'grid grid-cols-1 gap-5 md:grid-cols-2'
+          }
+        >
           {loading && <ProjectSkeletonGrid />}
 
           {!loading &&
@@ -497,6 +529,7 @@ function ProjectsSection({
                   key={repo.id}
                   repo={repo}
                   idx={idx}
+                  mobile={mobile}
                   cardPhase={targetStates?.[`project-card-${idx}`] ?? fallbackRowPhase}
                   imgPhase={targetStates?.[`project-img-${idx}`] ?? fallbackRowPhase}
                   tagsPhase={targetStates?.[`project-tags-${idx}`] ?? fallbackRowPhase}
