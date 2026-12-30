@@ -11,6 +11,8 @@ import TypewriterText from './TypewriterText'
 const GITHUB_USER = 'JangirBasant2'
 const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=100`
 const GITHUB_PROFILE_URL = `https://github.com/${GITHUB_USER}`
+const EXCLUDED_REPOS = ['Nikita_birthdy_web']
+const EXCLUDED_REPO_SET = new Set(EXCLUDED_REPOS.map((name) => name.toLowerCase()))
 
 const IGNORED_IMAGE_PATTERNS = [
   'shields.io',
@@ -375,11 +377,18 @@ function ProjectsSection({
           throw new Error('Unexpected GitHub API payload')
         }
 
-        const filtered = data.filter(
-          (repo) =>
+        const filtered = data.filter((repo) => {
+          const repoNameLower = String(repo.name || '').toLowerCase()
+          const repoUrlLower = String(repo.html_url || '').toLowerCase()
+          const isExcluded =
+            EXCLUDED_REPO_SET.has(repoNameLower) ||
+            EXCLUDED_REPOS.some((excluded) => repoUrlLower.endsWith(`/${excluded.toLowerCase()}`))
+          return (
             !repo.fork &&
-            String(repo.name || '').toLowerCase() !== GITHUB_USER.toLowerCase(),
-        )
+            repoNameLower !== GITHUB_USER.toLowerCase() &&
+            !isExcluded
+          )
+        })
 
         const sorted = [...filtered].sort((a, b) => {
           const aPriority =
@@ -439,7 +448,9 @@ function ProjectsSection({
       <div className={`mx-auto max-w-6xl ${compact ? 'px-6' : 'px-6 md:px-10'}`}>
         <div
           data-cursor-target="projects-header"
-          className="mb-10 flex flex-col justify-between gap-6 border-b border-[#1F1F22] pb-6 md:flex-row md:items-end"
+          className={`mb-10 flex justify-between gap-6 border-b border-[#1F1F22] pb-6 ${
+            compact ? 'flex-row items-end' : 'flex-col md:flex-row md:items-end'
+          }`}
         >
           <div className={headerAnim}>
             <p className="font-mono text-xs tracking-[0.2em] text-[#C6F432] uppercase">
@@ -473,7 +484,7 @@ function ProjectsSection({
         </div>
 
         {/* Unified 2-Column Grid: Dynamically Synced GitHub Repositories */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className={compact ? 'grid grid-cols-2 gap-5' : 'grid grid-cols-1 gap-5 md:grid-cols-2'}>
           {loading && <ProjectSkeletonGrid />}
 
           {!loading &&

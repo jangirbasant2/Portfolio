@@ -299,9 +299,9 @@ const AgentCursors = forwardRef(function AgentCursors(
               const r = getTargetBox(boxStep.domKey)
               if (!r) return
               const startX = clamp(r.x + 2, 16, 1040)
-              const startY = clamp(r.y + 2, 8, 560)
+              const startY = clamp(r.y + 2, 8, 598)
               const endX = clamp(r.rx - 2, 24, 1054)
-              const endY = clamp(r.by - 2, 16, 574)
+              const endY = clamp(r.by - 2, 16, 614)
               const fullW = Math.max(16, endX - startX)
               const fullH = Math.max(16, endY - startY)
 
@@ -349,7 +349,7 @@ const AgentCursors = forwardRef(function AgentCursors(
               const r = getTargetBox(clickStep.domKey)
               if (!r) return
               const tx = clamp(r.x + Math.min(r.w * 0.35, 110), 28, 1020)
-              const ty = clamp(r.y + Math.min(r.h * 0.35, 50), 14, 564)
+              const ty = clamp(r.y + Math.min(r.h * 0.35, 50), 14, 604)
 
               // Check if an earlier click in this same job on the same cursor hasn't finished yet
               const blockedByEarlier = plan.clicks.some(
@@ -381,7 +381,7 @@ const AgentCursors = forwardRef(function AgentCursors(
               const r = getTargetBox(dragStep.domKey)
               if (!r) return
               const dropX = clamp(r.cx, 60, 990)
-              const dropY = clamp(r.cy, 20, 560)
+              const dropY = clamp(r.cy, 20, 600)
               const pickupX = dragStep.fromSide === 'left' ? -95 : 1145
               const pickupY = dropY
 
@@ -435,7 +435,7 @@ const AgentCursors = forwardRef(function AgentCursors(
               const r = getTargetBox(clickStep.domKey)
               if (!r) return
               const tx = clamp(r.x + 60, 28, 1020)
-              const ty = clamp(r.y + 30, 14, 564)
+              const ty = clamp(r.y + 30, 14, 604)
               const blockedByEarlier = plan.clicks.some(
                 (other, oIdx) =>
                   oIdx < idx &&
@@ -464,7 +464,7 @@ const AgentCursors = forwardRef(function AgentCursors(
               const r = getTargetBox(dragStep.domKey)
               if (!r) return
               const startX = clamp(r.cx, 60, 990)
-              const startY = clamp(r.cy, 20, 560)
+              const startY = clamp(r.cy, 20, 600)
               const sweepX = dragStep.fromSide === 'left' ? -95 : 1145
 
               if (elapsed < 150) {
@@ -502,9 +502,9 @@ const AgentCursors = forwardRef(function AgentCursors(
               const r = getTargetBox(boxStep.domKey)
               if (!r) return
               const startX = clamp(r.x + 2, 16, 1040)
-              const startY = clamp(r.y + 2, 8, 560)
+              const startY = clamp(r.y + 2, 8, 598)
               const endX = clamp(r.rx - 2, 24, 1054)
-              const endY = clamp(r.by - 2, 16, 574)
+              const endY = clamp(r.by - 2, 16, 614)
               const fullW = Math.max(16, endX - startX)
               const fullH = Math.max(16, endY - startY)
 

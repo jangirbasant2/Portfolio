@@ -7,8 +7,8 @@ import ContactSection from './ContactSection'
 import AgentCursors, { getProjectRowTargets } from './AgentCursors'
 import { useTypingStore } from '../utils/typingStore'
 
-const SCREEN_HEIGHT = 644
-const HEADER_HEIGHT = 56
+const SCREEN_HEIGHT = 676
+const HEADER_HEIGHT = 48
 const VIEW_HEIGHT = SCREEN_HEIGHT - HEADER_HEIGHT
 
 const NAV_ITEMS = [
@@ -36,6 +36,8 @@ const INITIAL_TARGET_STATES = [
   ...STATIC_TARGET_MAP.about,
   ...getProjectRowTargets(0),
   ...getProjectRowTargets(1),
+  ...getProjectRowTargets(2),
+  ...getProjectRowTargets(3),
   ...STATIC_TARGET_MAP.skills,
   ...STATIC_TARGET_MAP.contact,
 ].reduce((acc, key) => {
@@ -272,8 +274,11 @@ function ScreenPortfolio({
 
   useEffect(() => {
     let rafId = 0
+    let lastNow = performance.now()
 
-    const tick = () => {
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000))
+      lastNow = now
       const track = contentTrackRef.current
       const { progress, isScreenOpen, openT } = screenScrollRef.current
       const metrics = cachedMetricsRef.current
@@ -282,7 +287,8 @@ function ScreenPortfolio({
         const maxScroll = metrics.maxScroll
         const targetY = progress * maxScroll
         if (Math.abs(targetY - currentYRef.current) > 0.25) {
-          currentYRef.current += (targetY - currentYRef.current) * 0.2
+          const smooth = 1 - Math.exp(-12 * dt)
+          currentYRef.current += (targetY - currentYRef.current) * smooth
           if (Math.abs(targetY - currentYRef.current) <= 0.25) {
             currentYRef.current = targetY
           }
@@ -410,6 +416,12 @@ function ScreenPortfolio({
     targetStates['project-card-5'],
     targetStates['project-img-5'],
     targetStates['project-tags-5'],
+    targetStates['project-card-6'],
+    targetStates['project-img-6'],
+    targetStates['project-tags-6'],
+    targetStates['project-card-7'],
+    targetStates['project-img-7'],
+    targetStates['project-tags-7'],
   ])
 
   const projectRowPhasesSlice = useMemo(() => {
@@ -450,11 +462,11 @@ function ScreenPortfolio({
   return (
     <div
       ref={screenRootRef}
-      className="relative h-[644px] w-[1080px] overflow-hidden border border-[#1F1F22] bg-[#0B0B0C] text-white select-none"
+      className="relative h-[676px] w-[1080px] overflow-hidden border border-[#1F1F22] bg-[#0B0B0C] text-white select-none"
       style={{ fontFamily: 'var(--font-sans)' }}
     >
       {/* Top In-Screen Editorial Navbar */}
-      <header className="relative z-40 flex h-[56px] items-center justify-between border-b border-[#1F1F22] bg-[#0B0B0C]/98 px-6">
+      <header className="relative z-40 flex h-[48px] items-center justify-between border-b border-[#1F1F22] bg-[#0B0B0C]/98 px-6">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -511,7 +523,7 @@ function ScreenPortfolio({
       <div
         ref={viewportRef}
         onScroll={handleViewportScroll}
-        className="relative h-[588px] w-full overflow-hidden"
+        className="relative h-[628px] w-full overflow-hidden"
       >
         <div ref={contentTrackRef} className="relative w-full will-change-transform">
           <div ref={aboutRef}>

@@ -25,7 +25,7 @@ function IntroContent({
   return (
     <div
       className={`mx-auto flex w-full max-w-6xl flex-col justify-center px-6 ${
-        compact ? 'min-h-[580px] pt-16 pb-10' : 'pt-20 pb-12 md:px-10 md:pt-24'
+        compact ? 'min-h-[612px] pt-8 pb-8' : 'pt-20 pb-12 md:px-10 md:pt-24'
       }`}
     >
       <div data-cursor-target="intro-card">

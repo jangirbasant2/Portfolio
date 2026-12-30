@@ -183,10 +183,10 @@ function LaptopRigController({
     }
 
     const aspect = size.width / Math.max(1, size.height)
-    const narrowFactor = aspect < 1.45 ? Math.min(1.48, 1.45 / aspect) : 1
+    const narrowFactor = aspect < 1.56 ? Math.min(2.05, 1.56 / aspect) : 1
     const lockedPosX = 0
-    const lockedPosY = 1.6 + (narrowFactor - 1) * 0.2
-    const lockedPosZ = 1.82 + (narrowFactor - 1) * 1.65
+    const lockedPosY = 1.6 + (narrowFactor - 1) * 0.25
+    const lockedPosZ = 1.82 + (narrowFactor - 1) * 3.15
 
     const camT = easeInOutCubic(phase1)
     camTargetPos.set(
@@ -241,7 +241,7 @@ function LaptopRigController({
         <Html
           transform
           portal={htmlPortalRef}
-          position={[0, 1.195, -0.03]}
+          position={[0, 1.202, -0.03]}
           scale={0.1155}
           zIndexRange={[20, 0]}
         >

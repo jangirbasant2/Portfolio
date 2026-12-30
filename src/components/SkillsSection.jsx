@@ -136,7 +136,7 @@ function SkillsSection({
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className={compact ? 'grid grid-cols-3 gap-6' : 'grid grid-cols-1 gap-6 md:grid-cols-3'}>
           {SKILL_GROUPS.map((group, gIdx) => (
             <SkillGroupCard
               key={group.index}
